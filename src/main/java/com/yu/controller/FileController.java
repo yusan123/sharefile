@@ -4,7 +4,6 @@ import com.yu.entity.FileInfo;
 import com.yu.exception.ShareFileException;
 import com.yu.util.ExportExcelUtil;
 import com.yu.util.FileToZip;
-import com.yu.util.ThreadPoolUtil;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +33,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.TreeSet;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
 
 @Controller
 public class FileController {
@@ -241,40 +239,6 @@ public class FileController {
             return "redirect:/new?time=" + totalTimeSeconds;
         }
         return "redirect:/?time=" + totalTimeSeconds;
-    }
-
-    /**
-     * 文件上传多线程版本
-     * 多线程上传目前有问题，因为多个文件同时上传，去判断磁盘剩余空间时就会有问题，导致上传的比限制的多
-     * 而且一旦剩余空间不够，要抛异常，在thread里异常抛不出来
-     *
-     * @param files
-     * @param model
-     * @return
-     */
-    @PostMapping("/upload1")
-    public String uploadUseThread(@RequestParam("files") MultipartFile[] files, Model model) throws InterruptedException {
-        if (!isOpenUpload) {
-            throw new ShareFileException("功能未开启，联系管理员开启此功能！");
-        }
-        if (files[0] == null || StringUtils.isEmpty(files[0].getOriginalFilename())) {
-            throw new ShareFileException("你没有选择任何文件，请选择文件后再上传！");
-        }
-        validateTotalSpace(files);
-        stopWatch.start();
-        CountDownLatch countDownLatch = new CountDownLatch(files.length);
-        for (MultipartFile file : files) {
-            ThreadPoolUtil.submit(() -> {
-                upload(file);
-                countDownLatch.countDown();
-            });
-        }
-        countDownLatch.await();
-        stopWatch.stop();
-        double totalTimeSeconds = stopWatch.getTotalTimeSeconds();
-        LOGGER.info("本次上传共耗时:" + totalTimeSeconds + "秒！");
-        model.addAttribute("time", totalTimeSeconds);
-        return "redirect:/";
     }
 
     /**
