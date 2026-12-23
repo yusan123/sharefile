@@ -347,6 +347,10 @@ public class FileController {
         LOGGER.info("开始下载文件: " + fileName);
         // 文件地址，真实环境是存放在数据库中的
         File file = new File(filePath, fileName);
+        // 不存在时抛业务提示，避免底层异常消息向用户暴露服务器路径
+        if (!file.exists() || file.isDirectory()) {
+            throw new ShareFileException("文件不存在");
+        }
         downloadFile(fileName, response, file);
         LOGGER.info("成功下载文件: " + fileName);
     }

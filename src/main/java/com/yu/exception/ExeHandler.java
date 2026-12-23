@@ -4,24 +4,48 @@ import com.yu.util.RequestUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ui.Model;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 @ControllerAdvice
 public class ExeHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExeHandler.class);
 
-    @ExceptionHandler(Exception.class)
-    public String exeHandler(HttpServletRequest request, Exception e, Model model) {
+    /**
+     * 业务异常：文案面向用户，可安全回显
+     */
+    @ExceptionHandler(ShareFileException.class)
+    public String bizHandler(HttpServletRequest request, ShareFileException e, Model model,
+                             HttpServletResponse response) {
+        response.setStatus(500);
         model.addAttribute("errMsg", e.getMessage());
-        String url = request.getRequestURL().toString();
         LOGGER.error("出错:来自:{},请求url:{},参数:{},错误信息:{}",
-                RequestUtil.getUserInfo(request), url, RequestUtil.getDecodeQueryString(request), e.getMessage());
-        if (!(e instanceof ShareFileException)) {
-            e.printStackTrace();
+                RequestUtil.getUserInfo(request), request.getRequestURL(),
+                RequestUtil.getDecodeQueryString(request), e.getMessage());
+        return "error";
+    }
+
+    /**
+     * 系统异常：固定文案不向用户回显内部信息，完整堆栈只进日志
+     */
+    @ExceptionHandler(Exception.class)
+    public String sysHandler(HttpServletRequest request, Exception e, Model model,
+                             HttpServletResponse response) {
+        // 框架的405保持原状态码，删除接口POST化后GET请求应为405而非500
+        if (e instanceof HttpRequestMethodNotSupportedException) {
+            response.setStatus(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+            model.addAttribute("errMsg", "请求方式不支持");
+        } else {
+            response.setStatus(500);
+            model.addAttribute("errMsg", "系统繁忙，请稍后再试或联系管理员");
         }
+        LOGGER.error("出错:来自:{},请求url:{},参数:{}",
+                RequestUtil.getUserInfo(request), request.getRequestURL(),
+                RequestUtil.getDecodeQueryString(request), e);
         return "error";
     }
 }
