@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.PostConstruct;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
@@ -65,7 +66,14 @@ public class FileController {
 
     //如果不配置默认1G
     @Value("${file.maxSpace:1024}")
-    private long maxSpace;
+    private long maxSpaceMb;
+
+    private long maxSpaceBytes;
+
+    @PostConstruct
+    public void initMaxSpaceBytes() {
+        maxSpaceBytes = maxSpaceMb * 1024 * 1024;
+    }
 
     @Value("#{'${spring.servlet.multipart.max-file-size}'.replaceAll('MB','')}")
     private int maxFileSize;
@@ -76,6 +84,8 @@ public class FileController {
     private static final String SHAREFILE = "sharefile";
     private static final Logger LOGGER = LoggerFactory.getLogger(FileController.class);
     private StopWatch stopWatch = new StopWatch();
+    //上传串行锁：锁内完成空间校验与写盘，消除并发超卖与同名覆盖竞态（StopWatch亦非线程安全）
+    private static final Object UPLOAD_LOCK = new Object();
 
     @Autowired
     private HttpServletRequest request;
@@ -93,24 +103,24 @@ public class FileController {
 
     private void upload(MultipartFile file) {
 
-        //判断剩余空间是否可以存储
-        long needSpace = DataSize.ofBytes(file.getSize()).toMegabytes();
-        long remainSpace = getRemainSpace(new File(filePath));
-        if (needSpace > remainSpace) {
+        //判断剩余空间是否可以存储（字节口径，避免MB截断使小文件记为0MB绕过配额）
+        long needBytes = file.getSize();
+        long remainBytes = maxSpaceBytes - getUsedBytes(new File(filePath));
+        if (needBytes > remainBytes) {
             throw new ShareFileException("剩余空间不足，请联系管理员处理！");
         }
         // 获取原始名字
         String oldFileName = file.getOriginalFilename();
         //处理文件名
         String newFileName = dealFileName(oldFileName);
-        LOGGER.info(String.format("开始上传文件原名为%s,新名为%s,需要空间%sMB,剩余空间为%sMB",
-                oldFileName, newFileName, needSpace, remainSpace));
+        LOGGER.info(String.format("开始上传文件原名为%s,新名为%s,需要空间%sB,剩余空间为%sB",
+                oldFileName, newFileName, needBytes, remainBytes));
         try {
             // 保存到服务器中
             file.transferTo(new File(filePath, newFileName));
         } catch (IOException e) {
             LOGGER.error(String.format("上传文件失败，原名为%s,新名为%s", oldFileName, newFileName), e);
-            throw new ShareFileException("文件上传失败：" + e.getMessage());
+            throw new ShareFileException("文件上传失败");
         }
         LOGGER.info(String.format("开始上传文件原名为%s,新名为%s,上传成功！", oldFileName, newFileName));
     }
@@ -121,10 +131,10 @@ public class FileController {
     private void validateTotalSpace(MultipartFile[] files) {
         long totalNeed = 0;
         for (MultipartFile file : files) {
-            totalNeed += DataSize.ofBytes(file.getSize()).toMegabytes();
+            totalNeed += file.getSize();
         }
-        long remainSpace = getRemainSpace(new File(filePath));
-        if (totalNeed > remainSpace) {
+        long remainBytes = maxSpaceBytes - getUsedBytes(new File(filePath));
+        if (totalNeed > remainBytes) {
             throw new ShareFileException("总上传空间不足，请联系管理员处理！");
         }
     }
@@ -217,17 +227,19 @@ public class FileController {
         if (files[0] == null || StringUtils.isEmpty(files[0].getOriginalFilename())) {
             throw new ShareFileException("你没有选择任何文件，请选择文件后再上传！");
         }
-        // 上传前预先检查总空间（避免并发竞态）
-        validateTotalSpace(files);
-        stopWatch.start();
-        try {
-            for (MultipartFile file : files) {
-                upload(file);
+        synchronized (UPLOAD_LOCK) {
+            // 上传前预先检查总空间
+            validateTotalSpace(files);
+            stopWatch.start();
+            try {
+                for (MultipartFile file : files) {
+                    upload(file);
+                }
+            } catch (Exception e) {
+                throw e;
+            } finally {
+                stopWatch.stop();
             }
-        } catch (Exception e) {
-            throw e;
-        } finally {
-            stopWatch.stop();
         }
         double totalTimeSeconds = stopWatch.getTotalTimeSeconds();
         LOGGER.info("本次上传共耗时:" + totalTimeSeconds + "秒！");
@@ -447,8 +459,8 @@ public class FileController {
         model.addAttribute("time", time);
         model.addAttribute("fileNum", files.length);
         model.addAttribute("filePath", filePath);
-        model.addAttribute("usedSpace", getUsedSpace(file));
-        model.addAttribute("maxSpace", maxSpace);
+        model.addAttribute("usedSpace", getUsedBytes(file) / (1024 * 1024));
+        model.addAttribute("maxSpace", maxSpaceMb);
         model.addAttribute("maxFileSize", maxFileSize);
         model.addAttribute("maxRequestSize", maxRequestSize);
         model.addAttribute("remainSpace", getRemainSpace(file));
@@ -500,9 +512,8 @@ public class FileController {
      *
      * @return
      */
-    private long getUsedSpace(File file) {
-        DataSize dataSize = DataSize.ofBytes(FileUtils.sizeOfDirectory(file));
-        return dataSize.toMegabytes();
+    private long getUsedBytes(File file) {
+        return FileUtils.sizeOfDirectory(file);
     }
 
     /**
@@ -511,8 +522,8 @@ public class FileController {
      * @return
      */
     private double getSpaceUsageRate(File file) {
-        double used = getUsedSpace(file) * 100.0;
-        double max = maxSpace;
+        double used = getUsedBytes(file) * 100.0;
+        double max = maxSpaceBytes;
         return Double.parseDouble(String.format("%.2f", used / max));
     }
 
@@ -523,7 +534,7 @@ public class FileController {
      * @return
      */
     private long getRemainSpace(File file) {
-        return Math.subtractExact(maxSpace, getUsedSpace(file));
+        return maxSpaceMb - getUsedBytes(file) / (1024 * 1024);
     }
 
 
