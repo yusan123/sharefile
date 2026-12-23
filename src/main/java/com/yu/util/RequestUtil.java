@@ -3,7 +3,6 @@ package com.yu.util;
 import org.springframework.util.StringUtils;
 
 import javax.servlet.http.HttpServletRequest;
-import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 
 public class RequestUtil {
@@ -20,8 +19,8 @@ public class RequestUtil {
         if (StringUtils.hasLength(queryString)) {
             try {
                 queryString = URLDecoder.decode(queryString, "UTF-8");
-            } catch (UnsupportedEncodingException e) {
-                // ignore
+            } catch (Exception e) {
+                // URLDecoder对非法%转义抛IllegalArgumentException，捕获后保留原始串仅用于日志展示
             }
         } else {
             queryString = "";
