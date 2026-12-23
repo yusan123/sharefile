@@ -13,22 +13,15 @@ public final class FileToZip {
 
     private FileToZip() {}
 
-    public static boolean fileToZip(String sourceFilePath, String zipFilePath, String fileName) {
-        File sourceFile = new File(sourceFilePath);
+    public static boolean fileToZip(File sourceFile, File zipFile) {
         if (!sourceFile.exists()) {
-            LOGGER.warn("待压缩的文件目录：{} 不存在", sourceFilePath);
-            return false;
-        }
-
-        File zipFile = new File(zipFilePath, fileName + ".zip");
-        if (zipFile.exists()) {
-            LOGGER.warn("{} 目录下存在名字为：{} 打包文件", zipFilePath, fileName);
+            LOGGER.warn("待压缩的文件目录：{} 不存在", sourceFile.getAbsolutePath());
             return false;
         }
 
         File[] sourceFiles = sourceFile.listFiles();
         if (sourceFiles == null || sourceFiles.length < 1) {
-            LOGGER.warn("待压缩的文件目录：{} 里面不存在文件,无需压缩", sourceFilePath);
+            LOGGER.warn("待压缩的文件目录：{} 里面不存在文件,无需压缩", sourceFile.getAbsolutePath());
             return false;
         }
 
@@ -37,7 +30,8 @@ public final class FileToZip {
 
             byte[] buffer = new byte[BUFFER_SIZE];
             for (File file : sourceFiles) {
-                if (file.isDirectory() || file.getName().equals("tmp")) {
+                //不打包目录
+                if (file.isDirectory()) {
                     continue;
                 }
                 ZipEntry zipEntry = new ZipEntry(file.getName());

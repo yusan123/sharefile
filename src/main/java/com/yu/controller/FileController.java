@@ -26,6 +26,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.file.Files;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -154,19 +155,16 @@ public class FileController {
         if (!isOpenDownloadAll) {
             throw new ShareFileException("功能未开启，联系管理员开启此功能！");
         }
-        String tmpZipPath = filePath + "/tmp";
-        File tempPath = new File(tmpZipPath);
+        //每个请求使用独立的临时目录，避免并发打包时互相覆盖或删除对方的zip
+        File tempPath = Files.createTempDirectory("sharefile-zip-").toFile();
         try {
-            if (!tempPath.exists()) {
-                tempPath.mkdirs();
-            }
+            String zipFileName = SHAREFILE + ".zip";
+            File zipFile = new File(tempPath, zipFileName);
             //压缩的过程
-            boolean zipRes = FileToZip.fileToZip(filePath, tmpZipPath, SHAREFILE);
+            boolean zipRes = FileToZip.fileToZip(new File(filePath), zipFile);
             LOGGER.info(String.format("压缩文件%s！即将开始下载！", zipRes ? "成功" : "失败"));
             if (zipRes) {
-                String zipFileName = SHAREFILE + ".zip";
-                File file = new File(tmpZipPath, zipFileName);
-                downloadFile(zipFileName, response, file);
+                downloadFile(zipFileName, response, zipFile);
                 LOGGER.info("打包批量下载成功！");
             }
         } finally {
