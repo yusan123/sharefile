@@ -1960,10 +1960,14 @@
             confirmModal.style.display = 'none';
         }
         
-        // Confirm button click event
+        // Confirm button click event（删除接口已POST化，用动态表单提交保持与原导航一致的体验）
         confirmBtn.addEventListener('click', function() {
             if (confirmActionUrl) {
-                window.location.href = confirmActionUrl;
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = confirmActionUrl;
+                document.body.appendChild(form);
+                form.submit();
             }
             closeConfirmModal();
         });

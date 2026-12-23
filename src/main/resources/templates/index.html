@@ -47,7 +47,7 @@
     <hr>
     <div>
         <a href="#" th:href="@{/export}">导出文件列表</a>&nbsp;
-        <a href="#" th:if="${isOpenDeleteAll}" th:href="@{/delAll}">删除所有文件</a>&nbsp;
+        <form th:if="${isOpenDeleteAll}" method="post" th:action="@{/delAll}" style="display:inline"><button type="submit">删除所有文件</button></form>&nbsp;
         <a href="#" th:if="${isOpenDownloadAll}" th:href="@{/downloadAll}">下载所有文件</a>&nbsp;
     </div>
     <hr>
@@ -63,7 +63,7 @@
             <td>[[${f.getFileName()}]]</td>
             <td><span th:text="${f.getSize()}+'MB'"></span></td>
             <td><span th:text="${f.getTime()}"></span></td>
-            <td><a th:if="${isOpenDelete}" href="/" th:href="@{/delete(fileName=${f.getFileName()})}">删除</a></td>
+            <td><form th:if="${isOpenDelete}" method="post" th:action="@{/delete(fileName=${f.getFileName()})}"><button type="submit">删除</button></form></td>
             <td><a th:if="${isOpenDownload}" href="/" th:href="@{/download(fileName=${f.getFileName()})}">下载</a></td>
         </tr>
     </table>

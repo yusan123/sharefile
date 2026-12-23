@@ -136,7 +136,7 @@ public class FileController {
      * @return
      * @throws IOException
      */
-    @GetMapping("/delAll")
+    @PostMapping("/delAll")
     public String delAll(Model model) throws IOException {
         if (!isOpenDeleteAll) {
             throw new ShareFileException("功能未开启，联系管理员开启此功能！");
@@ -567,7 +567,7 @@ public class FileController {
      * @param fileName
      * @return
      */
-    @GetMapping("/delete")
+    @PostMapping("/delete")
     public String delFile(@RequestParam String fileName) throws IOException {
         if (!isOpenDelete) {
             throw new ShareFileException("功能未开启，联系管理员开启此功能！");

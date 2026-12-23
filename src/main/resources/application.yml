@@ -49,4 +49,8 @@ sa:
   name: root
   pwd: 1234
 
+sa-token:
+  cookie:
+    same-site: lax   #satoken cookie加SameSite=Lax，跨站请求不携带会话，配合删除接口POST化防CSRF
+
 
