@@ -45,9 +45,12 @@ file:
   isOpenDownloadAll: true #是否开启下载所有文件
   txt-preview-extensions: sql,log,csv,properties,yaml,yml,conf,config #需要以txt格式预览的文件扩展名，多个用逗号分隔
 
-sa:
-  name: root
-  pwd: 1234
+#登录账号：admin为管理员拥有全部权限，guest为临时用户可上传下载；修改口令用BCrypt.hashpw("新口令")生成哈希后替换下行
+sharefile:
+  admin-username: admin
+  admin-password-hash: $2a$10$L88FOhSEHusRC0jj5bbsYef5TQka18MpKLXe40A/xKn/QUIIAIRg6
+  guest-username: guest
+  guest-password-hash: $2a$10$kY25MXJUh88PI4DFACPT8uTO5zKd6ha.Yef0UnUNO0tzcHXy2ZFnC
 
 sa-token:
   cookie:

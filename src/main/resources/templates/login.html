@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 文件共享系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            padding: 40px 36px;
+            width: 360px;
+        }
+        .login-card h1 {
+            font-size: 1.5rem;
+            color: #333;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        .login-card .sub {
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+        .error-msg {
+            background-color: #fdecea;
+            color: #e74c3c;
+            border-left: 4px solid #e74c3c;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+        .form-item { margin-bottom: 16px; }
+        .form-item input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #d5d5d5;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .form-item input:focus { border-color: #667eea; }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .login-btn:hover { opacity: .92; }
+        .hint {
+            margin-top: 18px;
+            text-align: center;
+            color: #999;
+            font-size: .8rem;
+        }
+        .hint a { color: #667eea; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>文件共享系统</h1>
+        <p class="sub">请登录后上传或删除文件</p>
+        <div class="error-msg" th:if="${not #strings.isEmpty(msg)}" th:text="${msg}"></div>
+        <form method="post" action="#" th:action="@{/login}">
+            <div class="form-item">
+                <input type="text" name="username" placeholder="账号" required autofocus autocomplete="username">
+            </div>
+            <div class="form-item">
+                <input type="password" name="password" placeholder="密码" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="login-btn">登 录</button>
+        </form>
+        <p class="hint">未登录仅可浏览和下载文件 &nbsp;·&nbsp; <a href="/">返回首页</a></p>
+    </div>
+</body>
+</html>

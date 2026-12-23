@@ -1,5 +1,7 @@
 package com.yu.exception;
 
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.exception.NotRoleException;
 import com.yu.util.RequestUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +16,27 @@ import javax.servlet.http.HttpServletResponse;
 @ControllerAdvice
 public class ExeHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExeHandler.class);
+
+    /**
+     * 未登录：引导到登录页
+     */
+    @ExceptionHandler(NotLoginException.class)
+    public String notLoginHandler() {
+        return "redirect:/login";
+    }
+
+    /**
+     * 无角色权限：管理员专属操作
+     */
+    @ExceptionHandler(NotRoleException.class)
+    public String notRoleHandler(HttpServletRequest request, Model model,
+                                 HttpServletResponse response) {
+        response.setStatus(403);
+        model.addAttribute("errMsg", "无操作权限，请使用管理员账号");
+        LOGGER.info("无权限:来自:{},请求url:{}",
+                RequestUtil.getUserInfo(request), request.getRequestURL());
+        return "error";
+    }
 
     /**
      * 业务异常：文案面向用户，可安全回显

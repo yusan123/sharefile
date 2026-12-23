@@ -1401,7 +1401,7 @@
                     </svg>
                     导出文件列表
                 </a>
-                <a th:if="${isOpenDeleteAll}" href="#" th:data-href="@{/delAll}" class="btn btn-danger delete-all-btn">
+                <a th:if="${isOpenDeleteAll and isAdmin}" href="#" th:data-href="@{/delAll}" class="btn btn-danger delete-all-btn">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="3 6 5 6 21 6"></polyline>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -1418,7 +1418,7 @@
                     </svg>
                     下载所有文件
                 </a>
-                <button th:if="${isOpenUpload}" class="btn btn-primary" id="uploadBtn">
+                <button th:if="${isOpenUpload and isLogin}" class="btn btn-primary" id="uploadBtn">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -1487,7 +1487,7 @@
                             </svg>
                             下载
                         </a>
-                        <a th:if="${isOpenDelete}" href="#" th:data-href="@{/delete(fileName=${f.getFileName()})}" class="btn btn-sm btn-danger delete-btn">
+                        <a th:if="${isOpenDelete and isAdmin}" href="#" th:data-href="@{/delete(fileName=${f.getFileName()})}" class="btn btn-sm btn-danger delete-btn">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="3 6 5 6 21 6"></polyline>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -1596,6 +1596,7 @@
                 <div class="footer-links">
                     <a href="/" class="footer-link">首页</a>
                     <a href="/old" class="footer-link">原始界面</a>
+                    <a th:if="${isLogin}" href="/logout" class="footer-link">退出登录</a>
                 </div>
                 <p>文件共享系统 &copy; 2026</p>
             </div>

@@ -17,8 +17,9 @@
 <body bgcolor="#a9a9a9">
     <div class="nav-links">
         <a href="/">新界面</a>
+        <a th:if="${isLogin}" href="/logout">退出登录</a>
     </div>
-<form th:if="${isOpenUpload}" th:action='@{/upload}' method='post' enctype='multipart/form-data'>
+<form th:if="${isOpenUpload and isLogin}" th:action='@{/upload}' method='post' enctype='multipart/form-data'>
     <input type='file' name='files' id="fileInput" multiple>
     <div>
         <span th:text="'单文件上传限制最大为'+${maxFileSize}+'MB'"></span>
@@ -47,7 +48,7 @@
     <hr>
     <div>
         <a href="#" th:href="@{/export}">导出文件列表</a>&nbsp;
-        <form th:if="${isOpenDeleteAll}" method="post" th:action="@{/delAll}" style="display:inline"><button type="submit">删除所有文件</button></form>&nbsp;
+        <form th:if="${isOpenDeleteAll and isAdmin}" method="post" th:action="@{/delAll}" style="display:inline"><button type="submit">删除所有文件</button></form>&nbsp;
         <a href="#" th:if="${isOpenDownloadAll}" th:href="@{/downloadAll}">下载所有文件</a>&nbsp;
     </div>
     <hr>
@@ -63,7 +64,7 @@
             <td>[[${f.getFileName()}]]</td>
             <td><span th:text="${f.getSize()}+'MB'"></span></td>
             <td><span th:text="${f.getTime()}"></span></td>
-            <td><form th:if="${isOpenDelete}" method="post" th:action="@{/delete(fileName=${f.getFileName()})}"><button type="submit">删除</button></form></td>
+            <td><form th:if="${isOpenDelete and isAdmin}" method="post" th:action="@{/delete(fileName=${f.getFileName()})}"><button type="submit">删除</button></form></td>
             <td><a th:if="${isOpenDownload}" href="/" th:href="@{/download(fileName=${f.getFileName()})}">下载</a></td>
         </tr>
     </table>

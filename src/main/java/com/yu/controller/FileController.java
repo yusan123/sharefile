@@ -1,5 +1,6 @@
 package com.yu.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.yu.entity.FileInfo;
 import com.yu.exception.ShareFileException;
 import com.yu.util.ExportExcelUtil;
@@ -461,6 +462,9 @@ public class FileController {
         model.addAttribute("isOpenDownloadAll", isOpenDownloadAll);
         model.addAttribute("isOpenUpload", isOpenUpload);
         model.addAttribute("txtPreviewExtensions", txtPreviewExtensions);
+        //登录与角色标识：前端据此控制上传/删除按钮显隐
+        model.addAttribute("isLogin", StpUtil.isLogin());
+        model.addAttribute("isAdmin", StpUtil.hasRole("admin"));
         return viewName;
     }
 
