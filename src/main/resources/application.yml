@@ -1,5 +1,5 @@
 server:
-  port: 18880
+  port: 8888
   tomcat:
     max-swallow-size: -1
   servlet:
