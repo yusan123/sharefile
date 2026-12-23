@@ -46,7 +46,7 @@ file:
   isOpenNoLoginDownload: false #是否允许未登录用户浏览与下载，默认关闭（未登录访问将跳转登录页）
   txt-preview-extensions: sql,log,csv,properties,yaml,yml,conf,config #需要以txt格式预览的文件扩展名，多个用逗号分隔
 
-#登录账号：admin为管理员拥有全部权限，guest为临时用户可上传下载；修改口令用BCrypt.hashpw("新口令")生成哈希后替换下行
+#登录账号：admin为管理员拥有全部权限，guest为普通用户可上传下载；修改口令用BCrypt.hashpw("新口令")生成哈希后替换下行
 sharefile:
   admin-username: admin
   admin-password-hash: $2a$10$L88FOhSEHusRC0jj5bbsYef5TQka18MpKLXe40A/xKn/QUIIAIRg6

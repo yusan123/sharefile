@@ -1343,7 +1343,7 @@
                     </div>
                     <div class="nav-links">
                         <a th:if="${!isLogin}" href="/login" class="nav-link">登录</a>
-                        <span th:if="${isLogin}" class="nav-link">[[${isAdmin ? '管理员' : '临时用户'}]]</span>
+                        <span th:if="${isLogin}" class="nav-link">[[${isAdmin ? '管理员' : '普通用户'}]]</span>
                         <a th:if="${isLogin}" href="/logout" class="nav-link">退出</a>
                         <a href="/old" class="nav-link">原始界面</a>
                     </div>
