@@ -17,6 +17,8 @@
 <body bgcolor="#a9a9a9">
     <div class="nav-links">
         <a href="/">新界面</a>
+        <a th:if="${!isLogin}" href="/login">登录</a>
+        <span th:if="${isLogin}">[[${isAdmin ? '管理员' : '临时用户'}]]</span>
         <a th:if="${isLogin}" href="/logout">退出登录</a>
     </div>
 <form th:if="${isOpenUpload and isLogin}" th:action='@{/upload}' method='post' enctype='multipart/form-data'>
