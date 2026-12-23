@@ -101,6 +101,13 @@
         canSubmit = true;
     }, false);
 
+    //文件名含HTML特殊字符时转义，防注入
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
     function buildLi(data) {
         let str = '';
         let totalFileSize = 0;
@@ -109,11 +116,11 @@
         for (let f of data) {
             let fileSize = (f.size / 1024 / 1024);
             if (maxFileSize > fileSize) {
-                str += '<li style="color: green">名称：' + f.name + '----大小:' + fileSize.toFixed(2) + 'MB</li>';
+                str += '<li style="color: green">名称：' + escapeHtml(f.name) + '----大小:' + fileSize.toFixed(2) + 'MB</li>';
             } else {
                 //单个文件超过限制
                 canSubmit = false;
-                str += '<li style="color: darkred">名称：' + f.name + '----大小:' + fileSize.toFixed(2) + 'MB, 超过最大单个文件上传限制，将会上传失败！</li>';
+                str += '<li style="color: darkred">名称：' + escapeHtml(f.name) + '----大小:' + fileSize.toFixed(2) + 'MB, 超过最大单个文件上传限制，将会上传失败！</li>';
             }
 
             totalFileSize += fileSize;

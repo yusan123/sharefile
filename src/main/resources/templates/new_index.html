@@ -2067,7 +2067,7 @@
 
                 // For images, use img tag
                 if (['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'].includes(ext)) {
-                    previewContent.innerHTML = '<div class="preview-content-wrapper"><img src="' + previewUrl + '" class="preview-image" alt="' + fileName + '"></div>';
+                    previewContent.innerHTML = '<div class="preview-content-wrapper"><img src="' + previewUrl + '" class="preview-image" alt="' + escapeHtml(fileName) + '"></div>';
                 }
                 // For text-based files
                 else if (textExtensions.includes(ext)) {
@@ -2181,17 +2181,22 @@
         function buildLi(data) {
             let str = '';
             let totalFileSize = 0;
-            // Calculate if space is sufficient
+            //计算剩余空间是否充足，进行提示
             let maxFileSize = [[${maxFileSize}]];
-            
+            //文件名含HTML特殊字符时转义，防注入（escapeHtml在全局区，与预览弹窗内同名函数隔离）
+            function escapeHtmlName(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
             for (let f of data) {
                 let fileSize = (f.size / 1024 / 1024);
                 if (maxFileSize > fileSize) {
-                    str += '<li><span>' + f.name + '</span><span style="color: var(--success);">' + fileSize.toFixed(2) + 'MB</span></li>';
+                    str += '<li><span>' + escapeHtmlName(f.name) + '</span><span style="color: var(--success);">' + fileSize.toFixed(2) + 'MB</span></li>';
                 } else {
-                    // Single file exceeds limit
+                    //单个文件超过限制
                     canSubmit = false;
-                    str += '<li><span>' + f.name + '</span><span style="color: var(--danger);">' + fileSize.toFixed(2) + 'MB (超过限制)</span></li>';
+                    str += '<li><span>' + escapeHtmlName(f.name) + '</span><span style="color: var(--danger);">' + fileSize.toFixed(2) + 'MB (超过限制)</span></li>';
                 }
                 totalFileSize += fileSize;
             }
